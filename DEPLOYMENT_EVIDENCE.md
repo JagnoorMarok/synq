@@ -36,21 +36,39 @@ PASSED
 6 passed, 1 warning in 51.59s
 ```
 
-## 4. Live Render Deployment Smoke Check (Pending)
+## 4. Live Render Deployment Smoke Check
 
-Target Base URL: `https://<render-service>.onrender.com`
+Target Base URL: `https://synq-olvk.onrender.com`
 
 ### `/healthz` Smoke Check
 ```text
-# Paste curl -s https://<render-service>.onrender.com/healthz output here
+GET https://synq-olvk.onrender.com/healthz -> 200 {"status":"ok"}
 ```
 
 ### Fixture Replay (`scripts/replay.py`)
 ```text
-# Paste python scripts/replay.py --base-url https://<render-service>.onrender.com --file fixtures/events.jsonl output here
+> .\.venv\Scripts\python.exe scripts/replay.py --base-url https://synq-olvk.onrender.com --file fixtures/events.jsonl
+line=1 feed=alder_feed event_id=evt-001 status=200 body={"status":"applied","event_id":"evt-001"}
+line=2 feed=birch_feed event_id=evt-001 status=200 body={"status":"applied","event_id":"evt-001"}
+line=3 feed=alder_feed event_id=evt-002 status=200 body={"status":"applied","event_id":"evt-002"}
+line=4 feed=alder_feed event_id=evt-003 status=200 body={"status":"stale","event_id":"evt-003"}
+line=5 feed=alder_feed event_id=evt-002 status=200 body={"status":"retry","event_id":"evt-002"}
+line=6 feed=alder_feed event_id=evt-004 status=200 body={"status":"duplicate_revision","event_id":"evt-004"}
+line=7 feed=alder_feed event_id=evt-005 status=200 body={"status":"applied","event_id":"evt-005"}
+line=8 feed=alder_feed event_id=evt-006 status=200 body={"status":"applied","event_id":"evt-006"}
+line=9 feed=alder_feed event_id=evt-007 status=200 body={"status":"stale","event_id":"evt-007"}
+line=10 feed=alder_feed event_id=evt-008 status=200 body={"status":"applied","event_id":"evt-008"}
+line=11 feed=alder_feed event_id=evt-009 status=200 body={"status":"applied","event_id":"evt-009"}
+line=12 feed=alder_feed event_id=evt-010 status=409 body={"detail":"Conflicting business fields for existing revision"}
 ```
 
 ### `/answers` Verification
 ```text
-# Paste curl -s -X POST https://<render-service>.onrender.com/answers ... outputs here
+alder_ops Kite Bearings: 200 {"status":"answered","net_days":30,"citations":[{"document_id":"terms-02","revision":1,"line":"Payment terms: net 30 days."}]}
+alder_finance Kite Bearings: 200 {"status":"conflicting_evidence","citations":[{"document_id":"terms-01","revision":3,"line":"Payment terms: net 45 days."},{"document_id":"terms-02","revision":1,"line":"Payment terms: net 30 days."}]}
+birch_ops Kite Bearings: 200 {"status":"answered","net_days":90,"citations":[{"document_id":"terms-01","revision":1,"line":"Payment terms: net 90 days."}]}
+alder_ops Finch Metals: 200 {"status":"insufficient_evidence","citations":[]}
+alder_ops Cedar Components: 200 {"status":"insufficient_evidence","citations":[]}
+alder_ops Wren Plastics: 200 {"status":"insufficient_evidence","citations":[]}
+alder_finance Wren Plastics: 200 {"status":"answered","net_days":75,"citations":[{"document_id":"terms-05","revision":2,"line":"Payment terms: net 75 days."}]}
 ```
